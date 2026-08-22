@@ -1,0 +1,10 @@
+import { AccessModel, PermissionCode } from "@prisma/client";
+import { z } from "zod";
+import { handleApi, parseJson } from "@/lib/api/response";
+import { requirePermission } from "@/lib/auth/permissions";
+import { getRights, replaceRights } from "@/services/admin/programming.service";
+const query = z.object({ contentType: z.enum(["MOVIE", "SERIES", "LIVE_EVENT"]) });
+const windowSchema = z.object({ availableFrom: z.coerce.date(), availableUntil: z.coerce.date().nullable().optional(), subscriptionTiers: z.array(z.string().max(50)).max(20), accessModel: z.nativeEnum(AccessModel), rentalRights: z.boolean().default(false), purchaseRights: z.boolean().default(false), downloadRights: z.boolean().default(false), liveRights: z.boolean().default(false), territories: z.array(z.object({ countryCode: z.string().length(2).transform((value) => value.toUpperCase()), allowed: z.boolean().default(true) })).min(1).max(250) });
+const body = z.object({ contentType: query.shape.contentType, windows: z.array(windowSchema).min(1).max(100) });
+export async function GET(request: Request, { params }: { params: Promise<{ contentId: string }> }) { return handleApi(async () => { await requirePermission(PermissionCode.RIGHTS_READ); return getRights(query.parse(Object.fromEntries(new URL(request.url).searchParams)).contentType, (await params).contentId); }); }
+export async function PUT(request: Request, { params }: { params: Promise<{ contentId: string }> }) { return handleApi(async () => { const admin = await requirePermission(PermissionCode.RIGHTS_UPDATE); const input = await parseJson(request, body); const windows = input.windows.map((window) => ({ ...window, rentalRights: window.rentalRights ?? false, purchaseRights: window.purchaseRights ?? false, downloadRights: window.downloadRights ?? false, liveRights: window.liveRights ?? false, territories: window.territories.map((territory) => ({ ...territory, allowed: territory.allowed ?? true })) })); return replaceRights(admin.adminId, input.contentType, (await params).contentId, windows); }); }

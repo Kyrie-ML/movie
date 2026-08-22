@@ -1,0 +1,12 @@
+node_modules
+.next
+.env
+.env.local
+*.log
+*.tsbuildinfo
+prisma/*.db
+.vercel
+browser-home.png
+browser-mobile.png
+skybox-admin.png
+skybox-next16.png

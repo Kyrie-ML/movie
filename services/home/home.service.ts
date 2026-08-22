@@ -1,0 +1,5 @@
+import "server-only";
+import { db } from "@/lib/db";
+import { recommendationsForProfile } from "@/services/recommendations/recommendation.service";
+import { requireOwnedProfile } from "@/services/profiles/profiles.service";
+export async function personalizedHome(userId:string,profileId:string){await requireOwnedProfile(userId,profileId);const now=new Date();const [modules,continueWatching,recommendations,live]=await Promise.all([db.homepageModule.findMany({where:{enabled:true,AND:[{OR:[{startsAt:null},{startsAt:{lte:now}}]},{OR:[{endsAt:null},{endsAt:{gt:now}}]}]},include:{collection:{include:{items:{orderBy:{position:"asc"},take:30}}}},orderBy:{position:"asc"}}),db.watchProgress.findMany({where:{profileId,completed:false,progressPercent:{gt:1}},orderBy:{lastWatchedAt:"desc"},take:20}),recommendationsForProfile(userId,profileId,20),db.liveChannel.findMany({where:{enabled:true},select:{id:true,name:true,slug:true,programs:{where:{startsAt:{lte:now},endsAt:{gt:now}},take:1}}})]);return{profileId,modules,personalized:{continueWatching,recommendations,live}}}

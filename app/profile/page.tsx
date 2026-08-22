@@ -1,0 +1,5 @@
+import { Bell, ChevronRight, CreditCard, LogOut, MonitorSmartphone, Settings, UserRound } from "lucide-react";
+import { Footer } from "@/components/footer";
+import { Header } from "@/components/header";
+const items=[[UserRound,"Manage profiles","John, Mary and Kids"],[CreditCard,"Subscription","Premium · Active"],[MonitorSmartphone,"Devices","3 of 4 devices active"],[Bell,"Notifications","New episodes and live events"],[Settings,"Playback settings","Autoplay, captions and quality"]] as const;
+export default function ProfilePage(){return <main><Header/><section className="account-page"><div className="account-head"><span className="avatar profile-avatar">J</span><div><small>WELCOME BACK</small><h1>John Kamau</h1><p>john@example.com</p></div></div><div className="account-panel">{items.map(([Icon,title,detail])=><button className="account-row" key={title}><Icon/><span><strong>{title}</strong><small>{detail}</small></span><ChevronRight/></button>)}<button className="account-row danger"><LogOut/><span><strong>Sign out</strong><small>Sign out of this device</small></span><ChevronRight/></button></div></section><Footer/></main>}
